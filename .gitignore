@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# C build artifacts
+src/cache/libcache.so
+*.o
+
+# Runtime / generated data
+sandbox/mock_analytics.db
+src/cache/vector_cache.bin
+
+# Editor & OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Environment secrets (if you add them later)
+.env
+.env.*
+sandbox/*.db-shm
+sandbox/*.db-wal

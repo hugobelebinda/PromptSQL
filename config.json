@@ -1,0 +1,18 @@
+{
+  "database": {
+    "type": "sqlite",
+    "path": "./sandbox/mock_analytics.db"
+  },
+  "ai": {
+    "provider": "ollama",
+    "ollama_url": "http://localhost:11434",
+    "llm_model": "deepseek-coder:6.7b",
+    "embedding_model": "all-MiniLM-L6-v2",
+    "embedding_dimensions": 384,
+    "timeout": 120
+  },
+  "cache": {
+    "similarity_threshold": 0.95,
+    "max_entries": 1000
+  }
+}

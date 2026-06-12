@@ -1,0 +1,27 @@
+{
+  "users": {
+    "description": "Customer accounts",
+    "aliases": ["customers", "clients"],
+    "columns": {
+      "status": "active, inactive, or churned",
+      "region": "Western, Eastern, Northern, or Southern",
+      "created_at": "ISO date when the user signed up"
+    }
+  },
+  "products": {
+    "description": "Product catalog",
+    "columns": {
+      "category": "Electronics, Apparel, Home, Sports, or Books",
+      "unit_price": "Price per unit in dollars"
+    }
+  },
+  "transactions": {
+    "description": "Purchase orders",
+    "aliases": ["orders", "purchases", "sales"],
+    "columns": {
+      "quantity": "Units bought in this transaction",
+      "total_price": "Total order amount (quantity × unit price, with variance)",
+      "order_date": "ISO date of the purchase"
+    }
+  }
+}
