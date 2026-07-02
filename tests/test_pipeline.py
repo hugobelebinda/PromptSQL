@@ -29,9 +29,10 @@ def setup_env():
 
 
 @pytest.fixture
-def config():
+def config(tmp_path):
     raw = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     raw["database"]["path"] = str(DB_PATH)
+    raw["cache"]["persistence_path"] = str(tmp_path / "cache.json")
     return normalize_config(raw)
 
 

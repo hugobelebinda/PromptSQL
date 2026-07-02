@@ -12,9 +12,13 @@ build/
 src/cache/libcache.so
 *.o
 
+# Generated charts
+charts/
+
 # Runtime / generated data
 sandbox/mock_analytics.db
 src/cache/vector_cache.bin
+src/cache/vector_cache.json
 
 # Editor & OS
 .vscode/

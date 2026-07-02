@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import atexit
+import json
 import os
 from ctypes import CDLL, POINTER, c_char_p, c_float, c_int
 from pathlib import Path
@@ -34,13 +35,17 @@ class CacheBridge:
         dimensions: int,
         threshold: float = 0.95,
         lib_path: Optional[str] = None,
+        persistence_path: Optional[str] = None,
     ) -> None:
         self.threshold = threshold
         self.dimensions = dimensions
+        self.persistence_path = Path(persistence_path) if persistence_path else None
+        self._entries: list[tuple[list[float], str]] = []
         self._load_library(lib_path)
         result = self._lib.init_cache(c_int(max_entries), c_int(dimensions))
         if result != 0:
             raise RuntimeError("Failed to initialize vector cache")
+        self._load_from_disk()
         CacheBridge._initialized = True
         atexit.register(self.close)
 
@@ -94,12 +99,12 @@ class CacheBridge:
 
         vec = self._pack_vector(embedding)
         score = c_float(0.0)
-        buf = create_string_buffer(4096)
+        buf = create_string_buffer(8192)
         idx = self._lib.cache_lookup(
             vec,
             c_float(self.threshold),
             buf,
-            c_int(4096),
+            c_int(8192),
             score,
         )
         matched_sql = buf.value.decode("utf-8") if buf.value else None
@@ -111,13 +116,55 @@ class CacheBridge:
         entry_id = self._lib.cache_add(vec, sql.encode("utf-8"))
         if entry_id < 0:
             raise RuntimeError("Failed to store cache entry")
+        self._entries.append((list(embedding), sql))
         return entry_id
 
     def count(self) -> int:
         return int(self._lib.cache_get_count())
 
+    def _load_from_disk(self) -> None:
+        if self.persistence_path is None or not self.persistence_path.exists():
+            return
+        try:
+            with self.persistence_path.open(encoding="utf-8") as f:
+                payload = json.load(f)
+        except (OSError, json.JSONDecodeError):
+            return
+
+        if payload.get("dimensions") != self.dimensions:
+            return
+
+        for item in payload.get("entries", []):
+            embedding = item.get("embedding")
+            sql = item.get("sql")
+            if not isinstance(embedding, list) or not isinstance(sql, str):
+                continue
+            if len(embedding) != self.dimensions:
+                continue
+            try:
+                self.store(embedding, sql)
+            except RuntimeError:
+                break
+
+    def _save_to_disk(self) -> None:
+        if self.persistence_path is None:
+            return
+        self.persistence_path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "dimensions": self.dimensions,
+            "entries": [
+                {"embedding": embedding, "sql": sql}
+                for embedding, sql in self._entries
+            ],
+        }
+        tmp_path = self.persistence_path.with_suffix(".tmp")
+        with tmp_path.open("w", encoding="utf-8") as f:
+            json.dump(payload, f)
+        tmp_path.replace(self.persistence_path)
+
     def close(self) -> None:
         if CacheBridge._lib is not None and CacheBridge._initialized:
+            self._save_to_disk()
             CacheBridge._lib.free_cache()
             CacheBridge._initialized = False
 

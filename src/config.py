@@ -51,6 +51,23 @@ def normalize_config(config: dict[str, Any]) -> dict[str, Any]:
     db = config["database"]
     db["path"] = str(resolve_path(db["path"]))
 
+    cache = config.get("cache", {})
+    if cache.get("persistence_path"):
+        cache["persistence_path"] = str(resolve_path(cache["persistence_path"]))
+
+    ai.setdefault("max_sql_retries", 2)
+
+    charts = config.setdefault("charts", {})
+    charts.setdefault("display", "ascii")
+    if charts.get("display") == "terminal":
+        charts["display"] = "ascii"
+    if charts["display"] not in {"inline", "ascii", "file"}:
+        raise ValueError("charts.display must be 'inline', 'ascii', or 'file'")
+    charts.setdefault("open_viewer", charts["display"] == "file")
+    charts.setdefault("save_png", False)
+    if charts.get("save_dir"):
+        charts["save_dir"] = str(resolve_path(charts["save_dir"]))
+
     return config
 
 

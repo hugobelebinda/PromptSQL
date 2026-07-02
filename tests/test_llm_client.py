@@ -87,6 +87,18 @@ def test_create_llm_provider_ollama():
     assert isinstance(provider, OllamaProvider)
 
 
+@patch("src.ai.provider.requests.post")
+def test_ollama_provider_generate_fix(mock_post):
+    mock_post.return_value = MagicMock(
+        status_code=200,
+        json=lambda: {"message": {"content": "SELECT id FROM users;"}},
+        raise_for_status=MagicMock(),
+    )
+    provider = OllamaProvider("http://localhost:11434", "test-model")
+    sql = provider.generate_fix("q", "schema", "SELECT bad;", "no such column")
+    assert sql == "SELECT id FROM users;"
+
+
 def test_create_llm_provider_api_stub():
     with pytest.raises(NotImplementedError):
         create_llm_provider({"provider": "api"})

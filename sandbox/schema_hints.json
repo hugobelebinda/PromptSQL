@@ -11,8 +11,8 @@
   "products": {
     "description": "Product catalog",
     "columns": {
-      "category": "Electronics, Apparel, Home, Sports, or Books",
-      "unit_price": "Price per unit in dollars"
+      "category": "Electronics, Apparel, Home, Sports, Books, Luxury, or Jewelry",
+      "unit_price": "Price per unit in dollars ($5–$500 standard, up to $25k luxury)"
     }
   },
   "transactions": {

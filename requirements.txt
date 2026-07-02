@@ -3,6 +3,8 @@ pydantic==2.10.0
 sentence-transformers==3.0.1
 rich==13.7.1
 plotext==5.2.8
+matplotlib==3.9.2
+term-image==0.7.2
 sqlglot==23.15.0
 pytest==8.2.1
 pyfiglet==1.0.2
