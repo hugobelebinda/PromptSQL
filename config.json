@@ -6,13 +6,20 @@
   "ai": {
     "provider": "ollama",
     "ollama_url": "http://localhost:11434",
-    "llm_model": "deepseek-coder:6.7b",
+    "llm_model": "qwen2.5-coder:14b",
     "embedding_model": "all-MiniLM-L6-v2",
     "embedding_dimensions": 384,
-    "timeout": 120
+    "timeout": 120,
+    "max_sql_retries": 2
   },
   "cache": {
     "similarity_threshold": 0.95,
-    "max_entries": 1000
+    "max_entries": 1000,
+    "persistence_path": "./src/cache/vector_cache.json"
+  },
+  "charts": {
+    "display": "ascii",
+    "save_png": false,
+    "open_viewer": false
   }
 }

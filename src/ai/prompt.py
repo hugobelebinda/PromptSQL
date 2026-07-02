@@ -40,3 +40,19 @@ def build_user_message(user_query: str, schema_context: str) -> str:
         f"Question: {user_query}\n"
         "SQL:"
     )
+
+
+def build_fix_message(
+    user_query: str,
+    schema_context: str,
+    failed_sql: str,
+    error_message: str,
+) -> str:
+    return (
+        f"Database schema:\n{schema_context}\n\n"
+        f"Original question: {user_query}\n\n"
+        f"The following SQL failed:\n{failed_sql}\n\n"
+        f"Database error: {error_message}\n\n"
+        "Fix the SQL using only tables and columns from the schema above. "
+        "Return only the corrected SQLite SELECT statement."
+    )

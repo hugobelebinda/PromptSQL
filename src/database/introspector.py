@@ -66,6 +66,26 @@ class SchemaIntrospector:
         finally:
             conn.close()
 
+    def get_schema_map(self) -> dict[str, set[str]]:
+        if self.db_type == "sqlite":
+            return self._schema_map_sqlite()
+        raise NotImplementedError(f"Schema map not implemented for {self.db_type}")
+
+    def _schema_map_sqlite(self) -> dict[str, set[str]]:
+        conn = sqlite3.connect(self.db_path)
+        try:
+            tables = conn.execute(
+                "SELECT name FROM sqlite_master "
+                "WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name"
+            ).fetchall()
+            schema: dict[str, set[str]] = {}
+            for (table_name,) in tables:
+                cols = conn.execute(f"PRAGMA table_info({table_name})").fetchall()
+                schema[table_name.lower()] = {c[1].lower() for c in cols}
+            return schema
+        finally:
+            conn.close()
+
     def _foreign_keys_sqlite(
         self, conn: sqlite3.Connection, tables: list[tuple[str]]
     ) -> list[str]:

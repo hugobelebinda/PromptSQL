@@ -7,11 +7,19 @@ from typing import Protocol
 
 import requests
 
-from src.ai.prompt import SYSTEM_PROMPT, build_user_message
+from src.ai.prompt import SYSTEM_PROMPT, build_fix_message, build_user_message
 
 
 class LLMProvider(Protocol):
     def generate(self, user_query: str, schema_context: str) -> str: ...
+
+    def generate_fix(
+        self,
+        user_query: str,
+        schema_context: str,
+        failed_sql: str,
+        error_message: str,
+    ) -> str: ...
 
 
 class OllamaProvider:
@@ -79,6 +87,45 @@ class OllamaProvider:
 
         return clean_sql(raw)
 
+    def generate_fix(
+        self,
+        user_query: str,
+        schema_context: str,
+        failed_sql: str,
+        error_message: str,
+    ) -> str:
+        user_message = build_fix_message(
+            user_query, schema_context, failed_sql, error_message
+        )
+        try:
+            response = requests.post(
+                f"{self.ollama_url}/api/chat",
+                json={
+                    "model": self.model,
+                    "messages": [
+                        {"role": "system", "content": SYSTEM_PROMPT},
+                        {"role": "user", "content": user_message},
+                    ],
+                    "stream": False,
+                    "options": {"temperature": 0.1},
+                },
+                timeout=self.timeout,
+            )
+            response.raise_for_status()
+        except requests.exceptions.RequestException as exc:
+            raise RuntimeError(f"Ollama fix request failed: {exc}") from exc
+
+        payload = response.json()
+        if payload.get("error"):
+            raise RuntimeError(f"Ollama error: {payload['error']}")
+
+        message = payload.get("message") or {}
+        raw = (message.get("content") or payload.get("response") or "").strip()
+        if not raw:
+            raise RuntimeError("Ollama returned an empty SQL fix.")
+
+        return clean_sql(raw)
+
 
 class APILLMProvider:
     """Stub for future remote API LLM integration."""
@@ -89,6 +136,15 @@ class APILLMProvider:
         )
 
     def generate(self, user_query: str, schema_context: str) -> str:
+        raise NotImplementedError
+
+    def generate_fix(
+        self,
+        user_query: str,
+        schema_context: str,
+        failed_sql: str,
+        error_message: str,
+    ) -> str:
         raise NotImplementedError
 
 

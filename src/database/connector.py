@@ -42,6 +42,9 @@ class SQLiteConnector(DatabaseConnector):
         rows = cursor.fetchall()
         return columns, rows
 
+    def explain(self, sql: str) -> tuple[list[str], list[tuple[Any, ...]]]:
+        return self.execute(f"EXPLAIN QUERY PLAN {sql.rstrip(';')}")
+
     def close(self) -> None:
         self._conn.close()
 

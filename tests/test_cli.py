@@ -47,7 +47,7 @@ def test_main_one_shot_with_mocked_session():
         rc = run_query("test question", config, show_welcome=False, session=None)
 
     assert rc == 0
-    mock_session.run_query.assert_called_once_with("test question")
+    mock_session.run_query.assert_called_once_with("test question", options=None)
     mock_session.close.assert_called_once()
 
 
